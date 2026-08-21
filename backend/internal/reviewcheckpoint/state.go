@@ -14,7 +14,9 @@ func Allowed(from, to State) bool {
 	case Pending:
 		return to == Committed || to == Aborted
 	case Aborted:
-		return false
+		// An aborted checkpoint may be revived into the retrying flow so
+		// failed work can be re-driven instead of being stuck.
+		return to == Retrying
 	case Retrying:
 		return to == Committed || to == Aborted
 	default:

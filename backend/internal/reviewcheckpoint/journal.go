@@ -14,10 +14,10 @@ func (j *Journal) Append(id string, next State) error {
 	if len(j.entries) > 0 {
 		current = j.entries[len(j.entries)-1].State
 	}
-	j.entries = append(j.entries, Entry{ID: id, State: next})
 	if !Allowed(current, next) {
 		return fmt.Errorf("invalid checkpoint transition %s -> %s", current, next)
 	}
+	j.entries = append(j.entries, Entry{ID: id, State: next})
 	return nil
 }
 

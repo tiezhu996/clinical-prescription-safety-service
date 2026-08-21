@@ -1,8 +1,10 @@
 package reviewcheckpoint
 
 func Recover(entries []Entry) (Entry, bool) {
-	if len(entries) == 0 {
-		return Entry{}, false
+	for i := len(entries) - 1; i >= 0; i-- {
+		if entries[i].State == Committed {
+			return entries[i], true
+		}
 	}
-	return entries[len(entries)-1], true
+	return Entry{}, false
 }
