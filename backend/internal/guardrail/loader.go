@@ -11,9 +11,10 @@ func (Loader) Load(input *Config) *Config {
 	if input == nil {
 		input = &Config{}
 	}
-	out := &Config{}
-	out.Thresholds = input.Thresholds
-	out.Required = input.Required
+	out := &Config{
+		Thresholds: make(map[string]int),
+		Required:   make(map[string]bool),
+	}
 	for key, value := range input.Thresholds {
 		out.Thresholds[key] = value
 	}

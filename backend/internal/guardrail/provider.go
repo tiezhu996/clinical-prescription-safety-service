@@ -13,5 +13,8 @@ func (p *MemoryProvider) Risk(code string) (int, bool) {
 }
 
 func NewProvider(provider *MemoryProvider) Provider {
+	if provider == nil {
+		return nil
+	}
 	return provider
 }
