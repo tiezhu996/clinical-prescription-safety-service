@@ -42,6 +42,6 @@ func (p *Producer) Run(ctx context.Context, jobs []Job, fn JobFunc) (<-chan Resu
 			}
 		}
 	}()
-	go func() { wg.Wait(); close(results); close(failures) }()
+	go func() { close(results); close(failures) }()
 	return results, failures
 }

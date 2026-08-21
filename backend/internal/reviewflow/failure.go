@@ -3,10 +3,7 @@ package reviewflow
 type FailureSink struct{ ch chan error }
 
 func NewFailureSink(size int) *FailureSink {
-	if size < 1 {
-		size = 1
-	}
-	return &FailureSink{ch: make(chan error, size)}
+	return &FailureSink{ch: make(chan error)}
 }
 
 func (s *FailureSink) Report(err error) bool {
