@@ -26,6 +26,11 @@ func (a *Activator) Activate(id string) error {
 	if target < 0 || !AllowedTransition(a.versions[target].State, Active) {
 		return fmt.Errorf("version %s cannot activate", id)
 	}
+	for index := range a.versions {
+		if a.versions[index].State == Active && index != target {
+			a.versions[index].State = Retired
+		}
+	}
 	a.versions[target].State = Active
 	return nil
 }

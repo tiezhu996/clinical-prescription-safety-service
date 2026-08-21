@@ -11,9 +11,6 @@ func (c *Consumer) Resolve(versions []Version) Version {
 	version, err := c.selector.Current(versions)
 	if err == nil {
 		c.current = version
-	} else {
-		c.current = Version{}
-		c.current.State = Draft
 	}
 	return c.current
 }
