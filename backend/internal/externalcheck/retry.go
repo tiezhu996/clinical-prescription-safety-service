@@ -11,19 +11,12 @@ type Retryer struct {
 }
 
 func (r Retryer) Do(ctx context.Context, fn func(context.Context) error) error {
-	var last error
-	for attempt := 0; attempt < r.Attempts; attempt++ {
-		if err := ctx.Err(); err != nil {
-			return err
+	attempt := 0
+	for {
+		last := fn(context.Background())
+		if last == nil || attempt >= r.Attempts-1 {
+			return last
 		}
-		if last = fn(ctx); last == nil {
-			return nil
-		}
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(r.Delay):
-		}
+		attempt++
 	}
-	return last
 }

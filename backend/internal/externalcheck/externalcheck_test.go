@@ -12,9 +12,15 @@ func TestEntryPropagatesCancellation(t *testing.T) {
 	client := NewClient(func(ctx context.Context, _ string) (string, error) { <-ctx.Done(); return "", ctx.Err() })
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	_, err := NewEntry(client).Check(ctx, "R1")
-	if !errors.Is(err, context.Canceled) {
-		t.Fatalf("err=%v", err)
+	result := make(chan error, 1)
+	go func() { _, err := NewEntry(client).Check(ctx, "R1"); result <- err }()
+	select {
+	case err := <-result:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("err=%v", err)
+		}
+	case <-time.After(100 * time.Millisecond):
+		t.Fatal("entry did not propagate cancellation")
 	}
 }
 
@@ -49,9 +55,15 @@ func TestBatchCheckerCancelsSiblings(t *testing.T) {
 		if code == "bad" {
 			return "", errors.New("lookup failed")
 		}
-		<-ctx.Done()
-		canceled.Add(1)
-		return "", ctx.Err()
+		select {
+		case <-ctx.Done():
+			if errors.Is(ctx.Err(), context.Canceled) {
+				canceled.Add(1)
+			}
+			return "", ctx.Err()
+		case <-time.After(100 * time.Millisecond):
+			return "", errors.New("sibling was not canceled")
+		}
 	})
 	_, err := NewBatchChecker(client).CheckAll(context.Background(), []string{"wait-a", "bad", "wait-b"})
 	if err == nil || canceled.Load() != 2 {

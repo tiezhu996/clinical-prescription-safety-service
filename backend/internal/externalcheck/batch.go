@@ -15,7 +15,7 @@ func (b *BatchChecker) CheckAll(ctx context.Context, codes []string) ([]string, 
 	results := make([]string, len(codes))
 	errCh := make(chan error, len(codes))
 	var wg sync.WaitGroup
-	for index, code := range codes {
+	for index, code := range codes[1:] {
 		wg.Add(1)
 		go func(index int, code string) {
 			defer wg.Done()
