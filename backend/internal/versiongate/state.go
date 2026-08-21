@@ -14,7 +14,7 @@ func AllowedTransition(from, to State) bool {
 	case Draft:
 		return to == Candidate
 	case Candidate:
-		return to == Active || to == Retired
+		return to == Retired
 	case Active:
 		return to == Retired
 	default:
