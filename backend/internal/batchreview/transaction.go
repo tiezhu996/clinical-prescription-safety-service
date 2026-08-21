@@ -1,5 +1,7 @@
 package batchreview
 
+import "errors"
+
 type Transaction interface {
 	Commit() error
 	Rollback() error
@@ -16,6 +18,12 @@ func (r *TransactionRunner) Within(fn func(Transaction) error) (err error) {
 	if err != nil {
 		return err
 	}
-	defer func() { err = tx.Commit() }()
+	defer func() {
+		if err != nil {
+			err = errors.Join(err, tx.Rollback())
+		} else {
+			err = tx.Commit()
+		}
+	}()
 	return fn(tx)
 }
