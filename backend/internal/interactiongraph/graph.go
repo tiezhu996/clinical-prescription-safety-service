@@ -12,5 +12,7 @@ type Graph struct {
 func New() *Graph { return &Graph{edges: make(map[string][]Edge)} }
 
 func (g *Graph) Put(drug string, edges []Edge) {
-	g.edges[drug] = edges
+	cp := make([]Edge, len(edges))
+	copy(cp, edges)
+	g.edges[drug] = cp
 }

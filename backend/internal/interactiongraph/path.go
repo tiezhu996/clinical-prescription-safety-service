@@ -1,5 +1,8 @@
 package interactiongraph
 
 func (g *Graph) Neighbors(drug string) []Edge {
-	return g.edges[drug]
+	stored := g.edges[drug]
+	cp := make([]Edge, len(stored))
+	copy(cp, stored)
+	return cp
 }
