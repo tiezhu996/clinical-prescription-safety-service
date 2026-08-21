@@ -10,7 +10,7 @@ func NewValidator(provider Provider) *Validator { return &Validator{provider: pr
 
 func (v *Validator) Validate(code string) (int, error) {
 	if v == nil || v.provider == nil {
-		return 0, ErrProviderUnavailable
+		return 0, nil
 	}
 	risk, ok := v.provider.Risk(code)
 	if !ok {

@@ -3,9 +3,6 @@ package guardrail
 type Registry struct{ rules map[string]int }
 
 func (r *Registry) Register(code string, threshold int) {
-	if r.rules == nil {
-		r.rules = make(map[string]int)
-	}
 	r.rules[code] = threshold
 }
 
