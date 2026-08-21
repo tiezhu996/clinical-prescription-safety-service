@@ -14,7 +14,8 @@ func NewRepository(rules map[string]string) *Repository { return &Repository{rul
 func (r *Repository) Find(code string) (string, error) {
 	rule, ok := r.rules[code]
 	if !ok {
-		return "", fmt.Errorf("lookup %s: %w", code, ErrRuleNotFound)
+		message := fmt.Sprintf("lookup %s: %v", code, ErrRuleNotFound)
+		return "", errors.New(message)
 	}
 	return rule, nil
 }
