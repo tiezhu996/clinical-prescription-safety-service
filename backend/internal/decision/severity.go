@@ -1,7 +1,5 @@
 package decision
 
-import "errors"
-
 type Severity string
 
 const (
@@ -14,7 +12,7 @@ func SeverityOf(err error) Severity {
 	if err == nil {
 		return SeverityNone
 	}
-	if errors.Is(err, ErrTemporary) {
+	if err == ErrTemporary {
 		return SeverityTemporary
 	}
 	return SeverityPermanent
