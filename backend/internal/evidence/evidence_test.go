@@ -14,7 +14,7 @@ func TestFilterActiveDoesNotMutateInput(t *testing.T) {
 	}
 }
 
-func TestSnapshotOwnsBackingArray(t *testing.T) {
+func TestEvidenceCaptureOwnsBackingArray(t *testing.T) {
 	input := []Evidence{{"A", true}}
 	var snapshot Snapshot
 	snapshot.Capture(input)

@@ -8,7 +8,7 @@ import (
 type Encoder struct{}
 
 func (Encoder) Encode(input []Evidence) ([]byte, error) {
-	ordered := append([]Evidence(nil), input...)
+	ordered := input
 	sort.SliceStable(ordered, func(i, j int) bool { return ordered[i].Code < ordered[j].Code })
 	return json.Marshal(ordered)
 }
