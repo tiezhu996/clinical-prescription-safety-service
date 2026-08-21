@@ -1,9 +1,12 @@
 package doselimit
 
+import "sync"
+
 type Lease struct {
 	ledger  *Ledger
 	patient string
 	amount  int
+	once    sync.Once
 }
 
 func (l *Ledger) Acquire(patient string, amount int) (*Lease, bool) {
@@ -17,5 +20,7 @@ func (l *Lease) Release() {
 	if l == nil || l.ledger == nil {
 		return
 	}
-	l.ledger.release(l.patient, l.amount)
+	l.once.Do(func() {
+		l.ledger.release(l.patient, l.amount)
+	})
 }

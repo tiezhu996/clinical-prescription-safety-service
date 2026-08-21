@@ -13,10 +13,12 @@ func NewLedger(limit int) *Ledger {
 }
 
 func (l *Ledger) TryReserve(patient string, amount int) bool {
-	l.mu.RLock()
-	allowed := amount > 0 && l.used[patient]+amount <= l.limit
-	l.mu.RUnlock()
-	if !allowed {
+	if amount <= 0 {
+		return false
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.used[patient]+amount > l.limit {
 		return false
 	}
 	l.used[patient] += amount

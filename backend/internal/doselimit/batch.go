@@ -10,6 +10,9 @@ func (l *Ledger) AcquireBatch(requests []Request) ([]*Lease, bool) {
 	for _, request := range requests {
 		lease, ok := l.Acquire(request.Patient, request.Amount)
 		if !ok {
+			for i := range leases {
+				leases[i].Release()
+			}
 			return nil, false
 		}
 		leases = append(leases, lease)
