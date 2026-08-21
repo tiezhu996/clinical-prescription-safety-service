@@ -11,6 +11,8 @@ type Publisher struct {
 func NewPublisher(store *SnapshotStore) *Publisher { return &Publisher{store: store} }
 
 func (p *Publisher) Publish(rules map[string][]string) uint64 {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	p.store.Replace(rules)
 	p.generation++
 	return p.generation

@@ -16,5 +16,11 @@ func (i *RuleIndex) Put(code string, level int) {
 }
 
 func (i *RuleIndex) Snapshot() map[string]int {
-	return i.levels
+	i.mu.RLock()
+	defer i.mu.RUnlock()
+	snapshot := make(map[string]int, len(i.levels))
+	for code, level := range i.levels {
+		snapshot[code] = level
+	}
+	return snapshot
 }
