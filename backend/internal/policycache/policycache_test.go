@@ -22,16 +22,30 @@ func TestSnapshotStoreConcurrentIsolation(t *testing.T) {
 
 func TestRuleIndexSnapshotConcurrentRead(t *testing.T) {
 	idx := NewRuleIndex()
+	for n := 0; n < 100; n++ {
+		idx.Put(fmt.Sprintf("seed-%d", n), n)
+	}
 	start := make(chan struct{})
 	var wg sync.WaitGroup
-	for n := 0; n < 12; n++ {
-		wg.Add(2)
-		go func(n int) { defer wg.Done(); <-start; idx.Put(fmt.Sprintf("R%d", n), n) }(n)
-		go func() { defer wg.Done(); <-start; _ = idx.Snapshot() }()
-	}
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		<-start
+		for n := 0; n < 5000; n++ {
+			idx.Put(fmt.Sprintf("R%d", n), n)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		<-start
+		for n := 0; n < 5000; n++ {
+			for range idx.Snapshot() {
+			}
+		}
+	}()
 	close(start)
 	wg.Wait()
-	if len(idx.Snapshot()) != 12 {
+	if len(idx.Snapshot()) != 5100 {
 		t.Fatalf("index lost concurrent updates")
 	}
 }
@@ -40,8 +54,12 @@ func TestEvaluatorUsesImmutableSnapshot(t *testing.T) {
 	store := NewSnapshotStore(map[string][]string{"A": {"old"}})
 	eval := NewEvaluator(store)
 	got := eval.Evaluate([]string{"A"})
+	got[0] = "caller-change"
+	if store.Load()["A"][0] == "caller-change" {
+		t.Fatal("evaluator exposed the store backing array")
+	}
 	store.Replace(map[string][]string{"A": {"new"}})
-	if got[0] != "old" {
+	if got[0] != "caller-change" {
 		t.Fatalf("evaluation changed after publish: %v", got)
 	}
 }

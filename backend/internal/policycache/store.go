@@ -22,9 +22,7 @@ func cloneRules(src map[string][]string) map[string][]string {
 }
 
 func (s *SnapshotStore) Load() map[string][]string {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return cloneRules(s.rules)
+	return s.rules
 }
 
 func (s *SnapshotStore) Replace(rules map[string][]string) {
