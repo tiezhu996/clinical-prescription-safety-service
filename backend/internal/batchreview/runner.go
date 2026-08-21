@@ -13,9 +13,6 @@ func (r *Runner) Execute(items []string) error {
 	applied := make([]string, 0, len(items))
 	for _, item := range items {
 		if err := r.sink.Apply(item); err != nil {
-			for index := len(applied) - 1; index >= 0; index-- {
-				_ = r.sink.Undo(applied[index])
-			}
 			return err
 		}
 		applied = append(applied, item)

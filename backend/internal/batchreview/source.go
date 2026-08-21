@@ -16,7 +16,12 @@ func NewSourceReader(source Source) *SourceReader { return &SourceReader{source:
 func (r *SourceReader) ReadAll(ids []string) ([][]byte, error) {
 	out := make([][]byte, 0, len(ids))
 	for _, id := range ids {
-		data, err := r.readOne(id)
+		handle, err := r.source.Open(id)
+		if err != nil {
+			return nil, err
+		}
+		defer handle.Close()
+		data, err := io.ReadAll(handle)
 		if err != nil {
 			return nil, err
 		}
