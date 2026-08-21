@@ -1,5 +1,7 @@
 package rulelookup
 
+import "errors"
+
 type ErrorClass string
 
 const (
@@ -10,7 +12,7 @@ const (
 type Classifier struct{}
 
 func (Classifier) Classify(err error) ErrorClass {
-	if err == ErrRuleNotFound {
+	if errors.Is(err, ErrRuleNotFound) {
 		return ClassMissing
 	}
 	return ClassSystem
